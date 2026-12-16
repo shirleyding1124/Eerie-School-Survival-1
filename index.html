@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070e1a">
+<title>诡校生存1</title>
+<style>
+  :root {
+    --bg0: #070e1a;
+    --card: rgba(16, 29, 49, 0.6);
+    --line: rgba(148, 180, 220, 0.14);
+    --amber: #ffc46b;
+    --amber-soft: #ffd99a;
+    --ink: #e8eef7;
+    --muted: #8fa3bd;
+    --serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(140% 100% at 50% -20%, #132540 0%, #0a1526 55%, var(--bg0) 100%);
+    color: var(--ink);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: rgba(255, 196, 107, 0.35); }
+
+  .fog {
+    position: fixed;
+    width: 140vw;
+    height: 55vh;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(130, 165, 210, 0.13), transparent 70%);
+    filter: blur(30px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .fog-a { top: -12vh; left: -35vw; animation: driftA 46s ease-in-out infinite alternate; }
+  .fog-b { bottom: -22vh; right: -35vw; animation: driftB 58s ease-in-out infinite alternate; }
+
+  @keyframes driftA { from { transform: translateX(-4%); } to { transform: translateX(6%); } }
+  @keyframes driftB { from { transform: translateX(5%); } to { transform: translateX(-6%); } }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(3, 7, 14, 0.6) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app {
+    width: min(720px, 100%);
+    margin: auto;
+    padding: 30px 18px 44px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: screenIn 0.55s ease both; }
+
+  @keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 封面页（最前页） ---------- */
+  .cover-inner {
+    min-height: 66vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    cursor: pointer;
+    outline: none;
+    padding-top: 8vh;
+  }
+
+  .cover-inner .game-title { margin-bottom: 0; }
+
+  .cover-sub {
+    color: var(--muted);
+    font-size: 13.5px;
+    letter-spacing: 0.35em;
+    text-indent: 0.35em;
+  }
+
+  .cover-hint {
+    margin-top: 64px;
+    color: rgba(143, 163, 189, 0.6);
+    font-size: 11.5px;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    animation: hintPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+
+  /* ---------- 第一页：欢迎 ---------- */
+  #screen-start { text-align: center; }
+
+  .logo-mark { flex: 0 0 auto; width: 62px; }
+  .logo-mark svg { width: 100%; height: auto; display: block; }
+  .horn-wave { animation: wavePulse 2.6s ease-in-out infinite; transform-origin: left center; }
+
+  @keyframes wavePulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+  .game-title {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: clamp(30px, 8vw, 40px);
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    color: #b62531;
+    text-shadow: 0 0 30px rgba(222, 44, 58, 0.45), 0 0 90px rgba(190, 20, 35, 0.25);
+    margin-bottom: 22px;
+  }
+
+  .welcome-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    max-width: 560px;
+    margin: 0 auto 26px;
+  }
+
+  .welcome {
+    max-width: 40ch;
+    margin: 0;
+    color: #c3d1e2;
+    font-size: 15px;
+    line-height: 2;
+    text-align: left;
+  }
+
+  .cat-art {
+    width: min(300px, 62vw);
+    margin: 0 auto 26px;
+    animation: catFloat 6s ease-in-out infinite;
+  }
+  .cat-art svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 0 16px rgba(255, 196, 107, 0.16));
+  }
+
+  @keyframes catFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* ---------- 属性面板 ---------- */
+  .stats-panel {
+    width: min(470px, 100%);
+    margin: 0 auto 20px;
+    display: grid;
+    gap: 11px;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    backdrop-filter: blur(6px);
+  }
+
+  .stat-row { display: flex; align-items: center; gap: 12px; font-size: 13.5px; }
+
+  .stat-name {
+    flex: 0 0 3.6em;
+    color: #c9d6e6;
+    letter-spacing: 0.18em;
+    text-align: left;
+  }
+
+  .stat-track {
+    flex: 1;
+    height: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .stat-fill {
+    height: 100%;
+    width: var(--w);
+    border-radius: inherit;
+    animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 0.4s both;
+  }
+
+  @keyframes grow { from { width: 0; } }
+
+  .stat-val {
+    flex: 0 0 3.2em;
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-row.hp   .stat-fill { background: #ff9d9d; box-shadow: 0 0 10px rgba(255, 157, 157, 0.35); }
+  .stat-row.hp   .stat-val  { color: #ffb3b3; }
+  .stat-row.spd  .stat-fill { background: #7fd1ff; box-shadow: 0 0 10px rgba(127, 209, 255, 0.35); }
+  .stat-row.spd  .stat-val  { color: #9bdcff; }
+  .stat-row.atk  .stat-fill { background: #ffc46b; box-shadow: 0 0 10px rgba(255, 196, 107, 0.35); }
+  .stat-row.atk  .stat-val  { color: #ffd99a; }
+  .stat-row.stam .stat-fill { background: #7ddfa8; box-shadow: 0 0 10px rgba(125, 223, 168, 0.35); }
+  .stat-row.stam .stat-val  { color: #a2ecc4; }
+
+  /* ---------- 提示 & 装备 ---------- */
+  .hint {
+    max-width: 50ch;
+    margin: 0 auto 26px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 2;
+    text-align: left;
+  }
+
+  .hint-tag {
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    margin-right: 8px;
+    border: 1px solid rgba(255, 196, 107, 0.4);
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .gear {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+
+  .gear-label { color: var(--muted); font-size: 12.5px; letter-spacing: 0.25em; margin-right: 2px; }
+
+  .gear-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 196, 107, 0.35);
+    background: rgba(255, 196, 107, 0.06);
+    color: #f0dcc0;
+    font-size: 13px;
+  }
+
+  .gear-chip svg { width: 17px; height: 17px; color: var(--amber); flex: 0 0 auto; }
+
+  /* ---------- 你准备好了吗 ---------- */
+  .ready-line {
+    font-size: 15px;
+    letter-spacing: 0.35em;
+    text-indent: 0.35em;
+    color: #efe6d4;
+    margin-bottom: 26px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.9s forwards;
+  }
+
+  .start-wrap { opacity: 0; animation: fadeUp 0.8s ease 2.5s forwards; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 按钮 ---------- */
+  .btn-primary {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(180deg, #ffd089, #f0a94f);
+    color: #23180a;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    padding: 15px 36px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(240, 169, 79, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(240, 169, 79, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+  .btn-primary:active { transform: translateY(0); filter: brightness(0.96); }
+
+  .btn-ghost {
+    appearance: none;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(255, 196, 107, 0.45);
+    color: var(--amber-soft);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    letter-spacing: 0.15em;
+    padding: 11px 26px;
+    border-radius: 999px;
+    transition: background 0.18s ease;
+  }
+  .btn-ghost:hover { background: rgba(255, 196, 107, 0.08); }
+
+  button:focus-visible { outline: 2px solid rgba(255, 196, 107, 0.65); outline-offset: 2px; }
+
+  /* ---------- 学校介绍页 ---------- */
+  .school-label {
+    max-width: 620px;
+    margin: 0 auto 10px;
+    padding-left: 2px;
+    font-family: var(--serif);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: #b0465c;
+    text-shadow: 0 0 16px rgba(190, 60, 90, 0.4);
+  }
+
+  .school-card {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: clamp(26px, 5.5vw, 42px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .school-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: repeating-linear-gradient(115deg, rgba(255, 196, 107, 0.55) 0 14px, rgba(255, 196, 107, 0.08) 14px 28px);
+  }
+
+  .school-title {
+    font-family: var(--serif);
+    font-size: clamp(24px, 6vw, 30px);
+    color: #f3e7cf;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    text-align: center;
+    margin-bottom: 26px;
+  }
+
+  .school-title .y-mark { color: var(--amber); text-shadow: 0 0 18px rgba(255, 196, 107, 0.45); }
+
+  .school-body p {
+    color: #c9d6e6;
+    font-family: var(--serif);
+    font-size: clamp(15px, 3.9vw, 16.5px);
+    line-height: 2.1;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+  .school-body p:nth-child(1) { animation-delay: 0.15s; }
+  .school-body p:nth-child(2) { animation-delay: 0.45s; }
+  .school-body p:nth-child(3) { animation-delay: 0.75s; }
+  .school-body p:nth-child(4) { animation-delay: 1.05s; }
+
+  .school-body p.school-final {
+    color: #efe0c4;
+    border-left: 2px solid rgba(255, 196, 107, 0.55);
+    padding-left: 14px;
+    margin-bottom: 0;
+  }
+
+  .blood { color: #ff8f8f; text-shadow: 0 0 12px rgba(255, 90, 90, 0.35); font-weight: 600; }
+  .trap { border-bottom: 1px dashed rgba(255, 196, 107, 0.55); }
+  .three-lives { color: var(--amber); font-weight: 700; text-shadow: 0 0 14px rgba(255, 196, 107, 0.4); }
+
+  .school-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 1.45s forwards;
+  }
+
+  /* ---------- 对战 HUD（答题时右上角常驻数值） ---------- */
+  .battle-hud {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 172px;
+    padding: 10px 13px 11px;
+    border-radius: 14px;
+    background: rgba(10, 20, 36, 0.82);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .lives-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .lives-label { font-size: 10.5px; letter-spacing: 0.2em; color: var(--muted); margin-right: auto; }
+  .life { width: 14px; height: 14px; fill: #ff8f8f; filter: drop-shadow(0 0 4px rgba(255, 120, 120, 0.5)); }
+  .life.lost { fill: transparent; stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.4; filter: none; }
+
+  .hud-stat { display: flex; align-items: center; gap: 6px; font-size: 11.5px; line-height: 1.85; }
+  .hud-stat .n { flex: 0 0 auto; color: var(--muted); letter-spacing: 0.12em; }
+  .hud-stat .v { flex: 0 0 auto; min-width: 3.1em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hud-bar { flex: 1 1 auto; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .hud-fill { display: block; height: 100%; width: 100%; border-radius: inherit; transition: width 0.6s ease; }
+  .hud-stat.hp .v { color: #ffb3b3; }
+  .hud-stat.hp .hud-fill { background: #ff8f8f; box-shadow: 0 0 6px rgba(255, 143, 143, 0.45); }
+  .hud-stat.spd .v { color: #9bdcff; }
+  .hud-stat.spd .hud-fill { background: #7fd1ff; box-shadow: 0 0 6px rgba(127, 209, 255, 0.45); }
+  .hud-stat.atk .v { color: #ffd99a; }
+  .hud-stat.atk .hud-fill { background: #ffd89a; box-shadow: 0 0 6px rgba(255, 216, 154, 0.4); }
+  .hud-stat.stam .v { color: #a2ecc4; }
+  .hud-stat.stam .hud-fill { background: #7ddfa8; box-shadow: 0 0 6px rgba(110, 231, 183, 0.4); }
+
+  /* ---------- DAY 题目页 ---------- */
+  .day-card {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  }
+
+  .day-stage {
+    position: relative;
+    min-height: clamp(210px, 30vh, 280px);
+    border-radius: 14px;
+    border: 1px dashed rgba(255, 196, 107, 0.35);
+    background: rgba(10, 20, 36, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scene-stage {
+    overflow: hidden;
+    border-style: solid;
+    border-color: var(--line);
+  }
+
+  .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---------- 线稿插图（题目 / 结果） ---------- */
+  .il-line {
+    fill: none;
+    stroke: rgba(255, 217, 154, 0.85);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .il-faint {
+    fill: none;
+    stroke: rgba(255, 217, 154, 0.26);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .il-dot { fill: #ffd99a; }
+
+  .il-bob,
+  .il-sway,
+  .il-slither,
+  .il-swing,
+  .il-pulse { transform-box: fill-box; }
+
+  .il-bob { transform-origin: center bottom; animation: ilBob 2.8s ease-in-out infinite; }
+  .il-sway { transform-origin: center bottom; animation: ilSway 3.2s ease-in-out infinite; }
+  .il-slither { animation: ilSlither 2.2s ease-in-out infinite; }
+  .il-swing { transform-origin: top center; animation: ilSwing 2.6s ease-in-out infinite; }
+  .il-pulse { animation: ilPulse 2.4s ease-in-out infinite; }
+
+  @keyframes ilBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+  }
+
+  @keyframes ilSway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  @keyframes ilSlither {
+    0%, 100% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+  }
+
+  @keyframes ilSwing {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  @keyframes ilPulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  .day-panel { padding: 18px 8px 6px; }
+
+  .day-card.shake { animation: shakeX 0.45s ease; }
+
+  @keyframes shakeX {
+    0%, 100% { transform: none; }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+
+  .day-kicker {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-indent: 0.35em;
+    color: var(--amber);
+    border: 1px solid rgba(255, 196, 107, 0.4);
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .day-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .day-top .day-kicker { margin-bottom: 0; }
+
+  .day-hint {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: #5d80d8;
+    text-align: right;
+  }
+
+  .day-hint:empty { display: none; }
+
+  /* ---------- 第 6 题：爬藤蔓互动 ---------- */
+  .climb-stage,
+  .sleep-stage {
+    position: relative;
+    min-height: clamp(300px, 46vh, 420px);
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(10, 20, 36, 0.35);
+    overflow: hidden;
+  }
+
+  .climb-scene,
+  .sleep-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .climb-line {
+    fill: none;
+    stroke: rgba(255, 217, 154, 0.85);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .climb-faint {
+    fill: none;
+    stroke: rgba(255, 217, 154, 0.26);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .climb-star { fill: rgba(255, 217, 154, 0.55); }
+  .climb-dot { fill: #ffd99a; }
+
+  .climb-cat {
+    transition: transform 0.5s ease;
+    filter: drop-shadow(0 0 7px rgba(255, 196, 107, 0.4));
+  }
+
+  .climb-panel { padding: 16px 8px 6px; }
+
+  .btn-climb,
+  .btn-sleep {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-size: 13.5px;
+    padding: 11px 30px;
+  }
+
+  .btn-climb:hover,
+  .btn-sleep:hover { transform: translateX(-50%) translateY(-2px); }
+
+  .btn-climb:active,
+  .btn-sleep:active { transform: translateX(-50%) translateY(0); }
+
+  .btn-climb:disabled,
+  .btn-sleep:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: translateX(-50%);
+    box-shadow: 0 6px 18px rgba(240, 169, 79, 0.15);
+  }
+
+  .hidden { display: none; }
+
+  #blackout {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.4s ease;
+  }
+
+  #blackout.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .day-text {
+    font-family: var(--serif);
+    font-size: clamp(16px, 4vw, 18px);
+    line-height: 2;
+    color: #dce6f2;
+  }
+
+  .options { display: grid; gap: 11px; margin-top: 18px; }
+
+  .option {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    width: 100%;
+    text-align: left;
+    background: rgba(20, 35, 58, 0.72);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 13px 16px;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    animation: optIn 0.4s ease both;
+  }
+
+  @keyframes optIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .option:hover:not(.disabled) { border-color: rgba(255, 196, 107, 0.55); background: rgba(28, 46, 74, 0.9); transform: translateX(4px); }
+
+  .option .letter {
+    flex: 0 0 auto;
+    width: 25px;
+    height: 25px;
+    border-radius: 8px;
+    background: rgba(255, 196, 107, 0.12);
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+
+  .option.correct { border-color: rgba(74, 222, 128, 0.65); background: rgba(30, 58, 47, 0.6); }
+  .option.correct .letter { background: rgba(74, 222, 128, 0.18); color: #86efac; }
+  .option.wrong { border-color: rgba(248, 113, 113, 0.65); background: rgba(66, 30, 34, 0.55); }
+  .option.wrong .letter { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+  .option.disabled { cursor: default; opacity: 0.45; }
+  .option.correct.disabled, .option.wrong.disabled { opacity: 1; }
+
+  /* ---------- 第 2 页：选择结果 ---------- */
+  .result-box {
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 24px 24px;
+    text-align: center;
+    background: rgba(12, 23, 40, 0.6);
+  }
+
+  .result-box.good {
+    border-color: rgba(74, 222, 128, 0.4);
+    box-shadow: inset 0 0 60px rgba(40, 160, 100, 0.08);
+  }
+
+  .result-box.bad {
+    border-color: rgba(248, 113, 113, 0.4);
+    box-shadow: inset 0 0 60px rgba(200, 50, 60, 0.1);
+  }
+
+  .result-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-indent: 0.25em;
+    margin-bottom: 14px;
+  }
+  .result-box.good .result-kicker { color: #86efac; }
+  .result-box.bad .result-kicker { color: #fca5a5; }
+
+  .result-note {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: #f87171;
+    margin: -4px 0 12px;
+  }
+
+  .result-note.hidden { display: none; }
+
+  .result-stats { margin-bottom: 14px; }
+
+  .rstat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(340px, 100%);
+    margin: 0 auto 7px;
+  }
+  .rstat-name { font-size: 11.5px; color: var(--muted); letter-spacing: 0.18em; flex: 0 0 auto; }
+  .rstat-track {
+    flex: 1;
+    height: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .rstat-fill { height: 100%; width: 100%; border-radius: inherit; transition: width 0.9s ease; }
+  .rstat-val { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  .rstat.hp .rstat-fill { background: linear-gradient(90deg, #f87171, #ef4444); box-shadow: 0 0 10px rgba(248, 113, 113, 0.3); }
+  .rstat.hp .rstat-val { color: #ff9d9d; }
+  .rstat.stam .rstat-fill { background: linear-gradient(90deg, #34d399, #6ee7b7); box-shadow: 0 0 10px rgba(110, 231, 183, 0.3); }
+  .rstat.stam .rstat-val { color: #a2ecc4; }
+  .rstat.atk .rstat-fill { background: linear-gradient(90deg, #ffd089, #f0a94f); box-shadow: 0 0 10px rgba(255, 196, 107, 0.25); }
+  .rstat.atk .rstat-val { color: #ffd99a; }
+  .rstat.spd .rstat-fill { background: linear-gradient(90deg, #8fd4ff, #4aa3e8); box-shadow: 0 0 10px rgba(111, 195, 255, 0.25); }
+  .rstat.spd .rstat-val { color: #9bdcff; }
+
+  .result-text {
+    font-family: var(--serif);
+    font-size: clamp(17px, 4.2vw, 19px);
+    line-height: 2;
+    margin: 4px auto 16px;
+    max-width: 26em;
+  }
+  .result-box.good .result-text { color: #d8e7de; }
+  .result-box.bad .result-text { color: #f0caca; }
+
+  .result-lives {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #e0a3a3;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+  .result-lives.hidden { display: none; }
+  .result-lives .life { width: 15px; height: 15px; }
+
+  .result-actions { display: flex; justify-content: center; margin-top: 6px; }
+  .btn-next { font-size: 13.5px; padding: 12px 30px; }
+
+  /* ---------- 章节占位页 ---------- */
+  .placeholder-card {
+    max-width: 460px;
+    margin: 60px auto 0;
+    text-align: center;
+    padding: 44px 28px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+
+  .ph-kicker { letter-spacing: 0.4em; text-indent: 0.4em; color: var(--amber); font-size: 12px; }
+
+  .ph-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: #f3e7cf;
+    margin: 14px 0 12px;
+  }
+
+  .ph-text { color: var(--muted); font-size: 14px; line-height: 2; margin-bottom: 26px; }
+
+  /* ---------- 响应式 / 动效偏好 ---------- */
+  @media (max-width: 420px) {
+    #app { padding: 24px 14px 36px; }
+    .stats-panel { padding: 16px 14px; gap: 10px; }
+    .stat-name { flex-basis: 3.4em; letter-spacing: 0.1em; }
+    .btn-primary { padding: 14px 28px; }
+    .logo-mark { width: 52px; }
+    .welcome-row { gap: 12px; }
+    .battle-hud { width: 150px; top: 8px; right: 8px; padding: 8px 10px 9px; }
+    .hud-stat { font-size: 10.5px; }
+    .day-stage { min-height: 190px; }
+    .day-panel { padding: 16px 4px 4px; }
+    .day-hint { font-size: 11px; }
+    .climb-stage,
+    .sleep-stage { min-height: 280px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001s !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001s !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="fog fog-a"></div>
+  <div class="fog fog-b"></div>
+  <div class="vignette"></div>
+
+  <main id="app">
+    <!-- 封面页 -->
+    <section id="screen-cover" class="screen active" tabindex="0" role="button" aria-label="轻触进入">
+      <div class="cover-inner">
+        <h1 class="game-title">诡校生存1</h1>
+        <p class="cover-sub">猫咪模拟器-电子版</p>
+        <p class="cover-hint">轻触进入</p>
+      </div>
+    </section>
+
+    <!-- 第一页：欢迎 -->
+    <section id="screen-start" class="screen">
+      <div class="welcome-row">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 132 64">
+            <circle cx="66" cy="32" r="29.5" fill="none" stroke="rgba(255,196,107,0.4)" stroke-width="1.5"/>
+            <!-- 猫头 -->
+            <circle cx="52" cy="33" r="13.5" fill="none" stroke="#ffd99a" stroke-width="2"/>
+            <path d="M44.5 24 L40.5 13.5 L50.5 20.5" fill="none" stroke="#ffd99a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M59.5 24 L63.5 13.5 L53.5 20.5" fill="none" stroke="#ffd99a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="47.5" cy="31.5" r="1.7" fill="#ffd99a"/>
+            <circle cx="56.5" cy="31.5" r="1.7" fill="#ffd99a"/>
+            <path d="M52 36.5 L54 38.5 M52 36.5 L50 38.5" fill="none" stroke="#ffd99a" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M40 31 L30.5 29.5 M40 35.5 L31 36.5" fill="none" stroke="#ffd99a" stroke-width="1.4" stroke-linecap="round"/>
+            <!-- 小喇叭 -->
+            <path d="M70 26 L87 19.5 L87 44.5 L70 38 Z" fill="none" stroke="#ffd99a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M72.5 44.5 L78 47.5" fill="none" stroke="#ffd99a" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="horn-wave" d="M90.5 26.5 a8 8 0 0 1 0 12" fill="none" stroke="#ffd99a" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="horn-wave" d="M93.5 23.5 a11.5 11.5 0 0 1 0 18" fill="none" stroke="#ffd99a" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="welcome">欢迎来到猫咪生存模拟器！<br>你是一只猫，要在「诡Y学校」生存，如果生存得越久，你就会更有能力、血量和装备。</p>
+      </div>
+
+      <div class="cat-art" aria-hidden="true">
+        <svg viewBox="0 0 260 240">
+          <!-- 猫耳 -->
+          <path d="M88 58 L82 22 L112 44" fill="none" stroke="#ffd99a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M172 58 L178 22 L148 44" fill="none" stroke="#ffd99a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M92.5 51 L88.5 33 L103 45.5" fill="none" stroke="#ffd99a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M167.5 51 L171.5 33 L157 45.5" fill="none" stroke="#ffd99a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 猫头 -->
+          <ellipse cx="130" cy="88" rx="52" ry="44" fill="none" stroke="#ffd99a" stroke-width="2.5"/>
+          <!-- 眼睛 -->
+          <circle cx="110" cy="88" r="6" fill="#ffd99a"/>
+          <circle cx="150" cy="88" r="6" fill="#ffd99a"/>
+          <ellipse cx="110" cy="88" rx="1.8" ry="5.5" fill="#0b1626"/>
+          <ellipse cx="150" cy="88" rx="1.8" ry="5.5" fill="#0b1626"/>
+          <!-- 鼻子与嘴 -->
+          <path d="M126 104 L134 104 L130 110 Z" fill="#ffd99a"/>
+          <path d="M130 110 C130 116 124 118 120 116" fill="none" stroke="#ffd99a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M130 110 C130 116 136 118 140 116" fill="none" stroke="#ffd99a" stroke-width="2" stroke-linecap="round"/>
+          <!-- 胡须 -->
+          <path d="M78 96 L52 90" fill="none" stroke="#ffd99a" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M78 104 L50 104" fill="none" stroke="#ffd99a" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M80 112 L54 120" fill="none" stroke="#ffd99a" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M182 96 L208 90" fill="none" stroke="#ffd99a" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M182 104 L210 104" fill="none" stroke="#ffd99a" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M180 112 L206 120" fill="none" stroke="#ffd99a" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- 项圈与铃铛 -->
+          <path d="M100 124 Q130 138 160 124" fill="none" stroke="#ffd99a" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="130" cy="136" r="5" fill="none" stroke="#ffd99a" stroke-width="2"/>
+          <path d="M127 139.5 L133 139.5" fill="none" stroke="#ffd99a" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- 身体 -->
+          <path d="M104 132 C92 160 96 190 116 200 C124 204 136 204 144 200 C164 190 168 160 156 132" fill="none" stroke="#ffd99a" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 前爪 -->
+          <ellipse cx="120" cy="201" rx="10" ry="5.5" fill="none" stroke="#ffd99a" stroke-width="2.2"/>
+          <ellipse cx="140" cy="201" rx="10" ry="5.5" fill="none" stroke="#ffd99a" stroke-width="2.2"/>
+          <!-- 尾巴 -->
+          <path d="M164 188 C190 196 204 178 196 162 C190 150 172 152 172 164 C172 174 186 174 188 166" fill="none" stroke="#ffd99a" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 地面阴影 -->
+          <ellipse cx="130" cy="216" rx="72" ry="7" fill="none" stroke="rgba(255,217,154,0.22)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="stats-panel" aria-label="初始属性">
+        <div class="stat-row hp">
+          <span class="stat-name">血量</span>
+          <div class="stat-track"><div class="stat-fill" style="--w: 100%"></div></div>
+          <span class="stat-val">100%</span>
+        </div>
+        <div class="stat-row spd">
+          <span class="stat-name">速度</span>
+          <div class="stat-track"><div class="stat-fill" style="--w: 20%"></div></div>
+          <span class="stat-val">20%</span>
+        </div>
+        <div class="stat-row atk">
+          <span class="stat-name">攻击力</span>
+          <div class="stat-track"><div class="stat-fill" style="--w: 30%"></div></div>
+          <span class="stat-val">30%</span>
+        </div>
+        <div class="stat-row stam">
+          <span class="stat-name">体力</span>
+          <div class="stat-track"><div class="stat-fill" style="--w: 100%"></div></div>
+          <span class="stat-val">100%</span>
+        </div>
+      </div>
+
+      <p class="hint"><span class="hint-tag">提示</span>血量不足则死亡，吃东西才能恢复血量。体力不足则强行睡觉，低于 30% 会影响速度。</p>
+
+      <div class="gear">
+        <span class="gear-label">装备</span>
+        <span class="gear-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M4 13 C4 7.5 7.8 4.5 12 4.5 C16.2 4.5 20 7.5 20 13 L20 16 C20 17.1 19.1 18 18 18 L6 18 C4.9 18 4 17.1 4 16 Z"/>
+            <path d="M4.5 12.5 L19.5 12.5"/>
+            <circle cx="10" cy="8.3" r="0.9" fill="currentColor" stroke="none"/>
+            <circle cx="14" cy="6.9" r="0.9" fill="currentColor" stroke="none"/>
+            <circle cx="9.6" cy="15.4" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+          一块发霉的面包
+        </span>
+        <span class="gear-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <circle cx="12" cy="14.5" r="6"/>
+            <path d="M12 1.8 L14.6 5.4 L12 9 L9.4 5.4 Z"/>
+            <path d="M12 9 L12 8.5"/>
+          </svg>
+          一个耳环
+        </span>
+      </div>
+
+      <p class="ready-line">你准备好了吗？</p>
+
+      <div class="start-wrap">
+        <button id="btn-start" class="btn-primary" type="button">Start</button>
+      </div>
+    </section>
+
+    <!-- 第二页：学校介绍 -->
+    <section id="screen-school" class="screen">
+      <p class="school-label">Chapter 1-初识学校</p>
+      <div class="school-card">
+        <h1 class="school-title">诡<span class="y-mark">Y</span>学校介绍</h1>
+        <div class="school-body">
+          <p>里面的学生大多在操场和室外行走，喜欢相爱相杀，植物旁不是被虐死的猫，就是被做过实验毒死的松鼠。</p>
+          <p>光滑的地板上洒着<span class="blood">血</span>，粗糙的墙面也溅着<span class="blood">血</span>，草地和教学楼中处处放着捕捉动物的<span class="trap">牢笼机关</span>。</p>
+          <p>在学校里，学生和老师都猖狂至极，老师教的是杀人捕物，学生因此越来越少，他们抢夺地盘，研究武器，互相厮杀。</p>
+          <p class="school-final">作为唯一的小白花猫，你可以改变学校，但你只有<span class="three-lives">三条命</span>，你必须活下来！</p>
+        </div>
+        <div class="school-actions">
+          <button id="btn-continue-school" class="btn-primary" type="button">继续</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 题目页（按 state.qIndex 渲染 DAY 1 / DAY 2） -->
+    <section id="screen-game" class="screen">
+      <div class="day-card" id="day-card">
+        <div class="day-stage scene-stage">
+          <svg class="scene-svg" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="题目插图">
+            <g id="scene-0">
+              <path class="il-faint" d="M60 92 H180 V216 H60 Z M204 66 H308 V216 H204 Z"/>
+              <path class="il-faint" d="M76 108 h20 v18 h-20 Z M108 108 h20 v18 h-20 Z M140 108 h20 v18 h-20 Z M76 140 h20 v18 h-20 Z M140 140 h20 v18 h-20 Z"/>
+              <path class="il-faint" d="M220 84 h20 v16 h-20 Z M252 84 h20 v16 h-20 Z M284 84 h20 v16 h-20 Z M220 116 h20 v16 h-20 Z M284 116 h20 v16 h-20 Z"/>
+              <path class="il-line" d="M24 216 H616"/>
+              <path class="il-faint" d="M352 216 l6 -12 M362 216 l4 -9 M372 216 l6 -12"/>
+              <g class="il-sway">
+                <path class="il-line" d="M104 216 v-44"/>
+                <path class="il-line" d="M104 184 C88 180 80 164 90 152 C82 140 92 128 104 130 C112 118 130 118 138 130 C150 128 160 140 152 152 C162 164 154 180 138 184"/>
+              </g>
+              <g class="il-bob">
+                <circle class="il-line" cx="438" cy="96" r="16"/>
+                <circle class="il-dot" cx="432" cy="93" r="1.6"/>
+                <circle class="il-dot" cx="444" cy="93" r="1.6"/>
+                <path class="il-line" d="M431 101 q7 5 14 0"/>
+                <path class="il-line" d="M438 112 v44"/>
+                <path class="il-line" d="M438 124 C426 130 418 140 416 152"/>
+                <path class="il-line" d="M438 126 C450 132 458 136 466 132"/>
+                <path class="il-faint" d="M466 132 l13 -17 l5 5 l-11 14 Z"/>
+                <path class="il-line" d="M438 156 L424 198 M438 156 L453 198"/>
+                <path class="il-line" d="M417 198 h14 M446 198 h14"/>
+              </g>
+              <g transform="translate(280,216)"><g class="il-sway">
+                <circle class="il-line" cx="0" cy="-38" r="10"/>
+                <path class="il-line" d="M-8 -44 L-5 -56 L3 -48"/>
+                <path class="il-line" d="M8 -44 L5 -56 L-3 -48"/>
+                <circle class="il-dot" cx="-4" cy="-40" r="1.2"/>
+                <circle class="il-dot" cx="4" cy="-40" r="1.2"/>
+                <path class="il-line" d="M-9 0 C-12 -16 -6 -30 0 -32 C7 -30 13 -16 10 0 Z"/>
+                <path class="il-line" d="M10 -2 C20 -2 22 -12 14 -15"/>
+              </g></g>
+            </g>
+            <g id="scene-1" class="hidden">
+              <path class="il-faint" d="M28 216 L240 118 M612 216 L400 118 M240 118 H400 M240 118 V216 M400 118 V216"/>
+              <path class="il-line" d="M244 120 H332 M244 120 V216 M332 120 V216"/>
+              <circle class="il-dot" cx="324" cy="186" r="2"/>
+              <path class="il-faint" d="M262 138 h44 v13 h-44 Z"/>
+              <path class="il-faint" d="M348 120 H396 M348 120 V216 M396 120 V216" opacity="0.6"/>
+              <path class="il-line" d="M24 216 H616"/>
+              <g transform="translate(140,212)"><g class="il-pulse">
+                <path class="il-faint" d="M-16 0 C-16 -8 -8 -12 0 -12 C8 -12 16 -8 16 0 Z"/>
+                <circle class="il-dot" cx="-6" cy="-6" r="1.4"/>
+                <circle class="il-dot" cx="4" cy="-9" r="1.2"/>
+                <circle class="il-dot" cx="9" cy="-4" r="1.3"/>
+              </g></g>
+              <g transform="translate(512,216)"><g class="il-sway">
+                <circle class="il-line" cx="0" cy="-38" r="10"/>
+                <path class="il-line" d="M-8 -44 L-5 -56 L3 -48"/>
+                <path class="il-line" d="M8 -44 L5 -56 L-3 -48"/>
+                <circle class="il-dot" cx="-4" cy="-40" r="1.2"/>
+                <circle class="il-dot" cx="4" cy="-40" r="1.2"/>
+                <path class="il-line" d="M-9 0 C-12 -16 -6 -30 0 -32 C7 -30 13 -16 10 0 Z"/>
+                <path class="il-line" d="M10 -2 C20 -2 22 -12 14 -15"/>
+                <path class="il-faint" d="M-16 -44 q2 4 0 8 M-21 -44 q2 4 0 8"/>
+              </g></g>
+            </g>
+            <g id="scene-2" class="hidden">
+              <path class="il-line" d="M212 216 V74 H428 V216"/>
+              <path class="il-faint" d="M226 88 H414 V216 H226 Z"/>
+              <path class="il-line" d="M320 88 V216"/>
+              <circle class="il-dot" cx="308" cy="168" r="2"/>
+              <circle class="il-dot" cx="332" cy="168" r="2"/>
+              <path class="il-faint" d="M266 44 H374 V66 H266 Z"/>
+              <g transform="translate(320,122)"><g class="il-swing">
+                <path class="il-line" d="M-11 -6 v-9 a11 11 0 0 1 22 0 v9"/>
+                <rect class="il-line" x="-15" y="-6" width="30" height="22" rx="4"/>
+                <circle class="il-dot" cx="0" cy="5" r="2.3"/>
+              </g></g>
+              <path class="il-line" d="M24 216 H616"/>
+              <path class="il-faint" d="M118 216 l5 -10 M134 216 l4 -8"/>
+              <g transform="translate(166,216)"><g class="il-sway">
+                <circle class="il-line" cx="0" cy="-38" r="10"/>
+                <path class="il-line" d="M-8 -44 L-5 -56 L3 -48"/>
+                <path class="il-line" d="M8 -44 L5 -56 L-3 -48"/>
+                <circle class="il-dot" cx="-4" cy="-43" r="1.2"/>
+                <circle class="il-dot" cx="4" cy="-43" r="1.2"/>
+                <path class="il-line" d="M-9 0 C-12 -16 -6 -30 0 -32 C7 -30 13 -16 10 0 Z"/>
+                <path class="il-line" d="M10 -2 C20 -2 22 -12 14 -15"/>
+              </g></g>
+            </g>
+            <g id="scene-3" class="hidden">
+              <path class="il-faint" d="M48 88 H188 M48 88 V216 M188 88 V216 M48 148 H188"/>
+              <path class="il-faint" d="M68 148 v-26 h11 v26 M90 148 v-34 h13 v34 M118 148 v-22 h11 v22 M90 88 v-18 h13 v18"/>
+              <g transform="translate(320,0)"><g class="il-swing">
+                <path class="il-line" d="M0 18 v36"/>
+                <path class="il-line" d="M-14 54 h28 l-5 13 h-18 Z"/>
+                <circle class="il-dot" cx="0" cy="62" r="2"/>
+              </g></g>
+              <path class="il-line" d="M250 122 H390 M250 122 V216 M390 122 V216 M250 216 H390"/>
+              <path class="il-faint" d="M268 122 V216 M286 122 V216 M304 122 V216 M322 122 V216 M340 122 V216 M358 122 V216 M376 122 V216"/>
+              <path class="il-line" d="M300 122 C300 108 340 108 340 122"/>
+              <path class="il-line" d="M24 216 H616"/>
+              <g transform="translate(320,214)"><g class="il-sway">
+                <circle class="il-line" cx="0" cy="-34" r="9"/>
+                <path class="il-line" d="M-7 -39 L-4 -50 L3 -43"/>
+                <path class="il-line" d="M7 -39 L4 -50 L-3 -43"/>
+                <circle class="il-dot" cx="-3" cy="-36" r="1.1"/>
+                <circle class="il-dot" cx="3" cy="-36" r="1.1"/>
+                <path class="il-line" d="M-8 0 C-11 -14 -5 -26 0 -28 C6 -26 12 -14 9 0 Z"/>
+                <path class="il-line" d="M9 -2 C17 -2 19 -10 12 -13"/>
+              </g></g>
+            </g>
+            <g id="scene-4" class="hidden">
+              <path class="il-line" d="M24 216 H616"/>
+              <path class="il-faint" d="M84 216 l4 -9 M100 216 l5 -11 M560 216 l5 -10 M578 216 l4 -8"/>
+              <g transform="translate(408,204)"><g class="il-slither">
+                <path class="il-line" d="M-118 6 C-98 -14 -74 20 -50 2 C-28 -16 -6 16 14 4 C28 -4 40 -2 46 2"/>
+                <circle class="il-line" cx="54" cy="-2" r="8"/>
+                <circle class="il-dot" cx="58" cy="-8" r="1.6"/>
+                <path class="il-faint" d="M62 0 l10 -3 M62 2 l10 4"/>
+              </g></g>
+              <g transform="translate(196,216)"><g class="il-sway">
+                <circle class="il-line" cx="0" cy="-38" r="10"/>
+                <path class="il-line" d="M-9 -43 L-15 -55 L-3 -49"/>
+                <path class="il-line" d="M9 -43 L15 -55 L3 -49"/>
+                <circle class="il-dot" cx="-4" cy="-40" r="1.2"/>
+                <circle class="il-dot" cx="4" cy="-40" r="1.2"/>
+                <path class="il-line" d="M-10 0 C-13 -18 -5 -32 1 -33 C8 -31 14 -16 11 0 Z"/>
+                <path class="il-faint" d="M-10 -12 l-6 -3 M-10 -20 l-6 -3 M12 -14 l6 -3 M12 -22 l6 -3 M-2 -34 l0 -6 M4 -33 l2 -6"/>
+                <path class="il-line" d="M10 -4 C22 -6 24 -18 18 -28"/>
+              </g></g>
+            </g>
+          </svg>
+          <aside class="battle-hud" aria-label="当前身体数值">
+        <div class="lives-row">
+          <span class="lives-label">生命</span>
+          <svg class="life" id="life-0" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+          <svg class="life" id="life-1" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+          <svg class="life" id="life-2" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+        </div>
+        <div class="hud-stat hp"><span class="n">血量</span><span class="hud-bar"><i class="hud-fill" id="hud-hp-fill"></i></span><span class="v" id="hud-hp">100%</span></div>
+        <div class="hud-stat spd"><span class="n">速度</span><span class="hud-bar"><i class="hud-fill" id="hud-speed-fill"></i></span><span class="v" id="hud-speed">20%</span></div>
+        <div class="hud-stat atk"><span class="n">攻击力</span><span class="hud-bar"><i class="hud-fill" id="hud-atk-fill"></i></span><span class="v" id="hud-atk">30%</span></div>
+        <div class="hud-stat stam"><span class="n">体力</span><span class="hud-bar"><i class="hud-fill" id="hud-stamina-fill"></i></span><span class="v" id="hud-stamina">100%</span></div>
+          </aside>
+        </div>
+
+        <div class="day-panel">
+        <div class="day-top">
+          <span class="day-kicker" id="day-kicker">Day1</span>
+          <span class="day-hint" id="day-hint"></span>
+        </div>
+        <p class="day-text" id="day-text">你走在学校内，看见一个人眼神和蔼地看着你走来，你会……？</p>
+        <div id="day-options" class="options"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 页：选择结果（成功或失败） -->
+    <section id="screen-result" class="screen">
+      <div class="day-card">
+        <div class="day-stage scene-stage" aria-hidden="true">
+          <svg class="scene-svg" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet">
+            <g id="result-scene-good" class="hidden">
+              <path class="il-faint" d="M118 130 h58 M94 152 h44 M134 174 h36"/>
+              <path class="il-line" d="M24 208 H616"/>
+              <path class="il-faint" d="M472 208 l6 -12 M482 208 l4 -9 M492 208 l6 -12"/>
+              <g transform="translate(330,204)"><g class="il-bob">
+                <circle class="il-line" cx="16" cy="-44" r="11"/>
+                <path class="il-line" d="M7 -51 L10 -63 L19 -54"/>
+                <path class="il-line" d="M25 -51 L24 -63 L15 -54"/>
+                <circle class="il-dot" cx="19" cy="-46" r="1.5"/>
+                <path class="il-line" d="M27 -41 h11"/>
+                <path class="il-line" d="M-16 -8 C-20 -26 -6 -36 8 -34 C19 -32 23 -22 19 -12"/>
+                <path class="il-line" d="M-12 -10 L-22 -2 M-4 -9 L2 1 M10 -11 L18 -3 M14 -16 L23 -12"/>
+                <path class="il-line" d="M-16 -14 C-30 -16 -34 -28 -26 -36"/>
+              </g></g>
+              <circle class="il-dot" cx="392" cy="128" r="1.6"/>
+              <circle class="il-dot" cx="416" cy="150" r="1.2"/>
+              <circle class="il-dot" cx="366" cy="162" r="1.3"/>
+            </g>
+            <g id="result-scene-bad" class="hidden">
+              <path class="il-faint" d="M24 208 H616"/>
+              <g transform="translate(438,208)"><g class="il-pulse">
+                <circle class="il-faint" cx="0" cy="-96" r="12"/>
+                <path class="il-faint" d="M0 0 C-16 -32 -8 -72 0 -84 C8 -72 16 -32 0 0 Z"/>
+                <path class="il-faint" d="M-6 -70 L-32 -94"/>
+                <path class="il-line" d="M-32 -94 l-13 -7 l4 -8 l13 9 Z"/>
+              </g></g>
+              <g transform="translate(258,202)">
+                <circle class="il-line" cx="0" cy="-12" r="11"/>
+                <path class="il-line" d="M-9 -18 L-12 -30 L-2 -23"/>
+                <path class="il-line" d="M9 -18 L12 -30 L2 -23"/>
+                <path class="il-line" d="M-6 -14 l5 5 M-1 -14 l-5 5"/>
+                <path class="il-line" d="M4 -14 l5 5 M9 -14 l-5 5"/>
+                <path class="il-line" d="M-12 0 h30"/>
+                <path class="il-line" d="M18 -1 C26 -2 28 -8 24 -13"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="result-box" id="result-box">
+          <p class="result-kicker" id="result-kicker"></p>
+          <p class="result-note hidden" id="result-note"></p>
+          <div class="result-stats">
+            <div class="rstat hp" id="result-hp-row">
+              <span class="rstat-name">血量</span>
+              <div class="rstat-track"><div class="rstat-fill" id="result-hp-fill"></div></div>
+              <span class="rstat-val" id="result-hp-val">100%</span>
+            </div>
+            <div class="rstat stam" id="result-stam-row">
+              <span class="rstat-name">体力</span>
+              <div class="rstat-track"><div class="rstat-fill" id="result-stam-fill"></div></div>
+              <span class="rstat-val" id="result-stam-val">80%</span>
+            </div>
+          </div>
+          <p class="result-text" id="result-text"></p>
+          <p class="result-lives hidden" id="result-lives">
+            <span id="result-lives-msg"></span>
+            <svg class="life" id="r-life-0" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+            <svg class="life" id="r-life-1" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+            <svg class="life" id="r-life-2" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+          </p>
+          <div class="result-actions">
+            <button id="btn-result-action" class="btn-primary btn-next" type="button">继续</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 6 题：爬藤蔓互动页 -->
+    <section id="screen-climb" class="screen">
+      <div class="day-card">
+        <div class="climb-stage">
+          <svg class="climb-scene" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="猫咪顺着藤蔓爬上屋顶">
+            <circle class="climb-star" cx="80" cy="64" r="1.6"/>
+            <circle class="climb-star" cx="218" cy="44" r="1.2"/>
+            <circle class="climb-star" cx="316" cy="86" r="1.4"/>
+            <circle class="climb-star" cx="472" cy="50" r="1.3"/>
+            <circle class="climb-star" cx="566" cy="98" r="1.5"/>
+            <path class="climb-line" d="M84 128 A26 26 0 1 1 116 96 A21 21 0 1 0 84 128 Z" opacity="0.75"/>
+            <path class="climb-line" d="M28 78 H612"/>
+            <path class="climb-faint" d="M44 64 H596"/>
+            <path class="climb-faint" d="M396 128 v250"/>
+            <path class="climb-faint" d="M470 176 a22 22 0 0 1 44 0 v92 h-44 Z"/>
+            <path class="climb-faint" d="M470 222 h44"/>
+            <path class="climb-line" d="M152 396 C136 334 176 298 154 238 C136 188 174 144 152 96 C147 80 152 70 162 64"/>
+            <path class="climb-faint" d="M146 340 c-12 -8 -26 -6 -32 2 c8 10 24 8 32 -2 Z"/>
+            <path class="climb-faint" d="M160 300 c14 -6 26 -2 30 6 c-10 8 -24 4 -30 -6 Z"/>
+            <path class="climb-faint" d="M152 252 c-12 -8 -26 -6 -32 2 c8 10 24 8 32 -2 Z"/>
+            <path class="climb-faint" d="M158 206 c14 -6 26 -2 30 6 c-10 8 -24 4 -30 -6 Z"/>
+            <path class="climb-faint" d="M154 160 c-12 -8 -26 -6 -32 2 c8 10 24 8 32 -2 Z"/>
+            <path class="climb-faint" d="M158 116 c14 -6 26 -2 30 6 c-10 8 -24 4 -30 -6 Z"/>
+            <g id="climb-cat" class="climb-cat" transform="translate(122,348)">
+              <circle class="climb-line" cx="2" cy="-64" r="16"/>
+              <path class="climb-line" d="M-10 -74 L-6 -92 L6 -78"/>
+              <path class="climb-line" d="M14 -74 L10 -92 L-2 -78"/>
+              <circle class="climb-dot" cx="-3" cy="-66" r="1.8"/>
+              <circle class="climb-dot" cx="8" cy="-66" r="1.8"/>
+              <path class="climb-line" d="M16 -60 h13"/>
+              <path class="climb-line" d="M16 -55 h11"/>
+              <path class="climb-line" d="M-12 -52 C-21 -36 -21 -16 -14 -2 L12 -2 C20 -14 20 -36 12 -52"/>
+              <path class="climb-line" d="M12 -44 C20 -42 24 -36 26 -28"/>
+              <path class="climb-line" d="M12 -30 C20 -28 24 -22 26 -14"/>
+              <path class="climb-line" d="M-12 -6 a6 6 0 0 0 10 2"/>
+              <path class="climb-line" d="M2 -6 a6 6 0 0 0 10 2"/>
+              <path class="climb-line" d="M-14 -10 C-28 -8 -32 -24 -24 -32"/>
+            </g>
+          </svg>
+          <aside class="battle-hud" aria-label="当前身体数值">
+            <div class="lives-row">
+              <span class="lives-label">生命</span>
+              <svg class="life" id="c-life-0" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+              <svg class="life" id="c-life-1" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+              <svg class="life" id="c-life-2" viewBox="0 0 24 24"><path d="M12 20 C6 15.5 3.5 12 3.5 8.8 C3.5 5.9 5.8 4 8.2 4 C9.8 4 11.2 4.9 12 6.3 C12.8 4.9 14.2 4 15.8 4 C18.2 4 20.5 5.9 20.5 8.8 C20.5 12 18 15.5 12 20 Z"/></svg>
+            </div>
+            <div class="hud-stat hp"><span class="n">血量</span><span class="hud-bar"><i class="hud-fill" id="c-hud-hp-fill"></i></span><span class="v" id="c-hud-hp">81%</span></div>
+            <div class="hud-stat spd"><span class="n">速度</span><span class="hud-bar"><i class="hud-fill" id="c-hud-speed-fill"></i></span><span class="v" id="c-hud-speed">20%</span></div>
+            <div class="hud-stat atk"><span class="n">攻击力</span><span class="hud-bar"><i class="hud-fill" id="c-hud-atk-fill"></i></span><span class="v" id="c-hud-atk">30%</span></div>
+            <div class="hud-stat stam"><span class="n">体力</span><span class="hud-bar"><i class="hud-fill" id="c-hud-stamina-fill"></i></span><span class="v" id="c-hud-stamina">50%</span></div>
+          </aside>
+          <button id="btn-climb" class="btn-primary btn-climb" type="button">往上爬</button>
+        </div>
+        <div class="climb-panel">
+          <div class="day-top">
+            <span class="day-kicker">Day1</span>
+            <span class="day-hint">提示：请顺着藤蔓爬上去。</span>
+          </div>
+          <p class="day-text">天色已晚，你该睡觉了。为了防止学生突然过来抓你，你要爬上屋顶。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 7 页：屋顶睡觉 -->
+    <section id="screen-sleep" class="screen">
+      <div class="day-card">
+        <div class="sleep-stage">
+          <svg class="sleep-scene" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="爬上屋顶的猫咪">
+            <circle class="climb-star" cx="90" cy="70" r="1.6"/>
+            <circle class="climb-star" cx="240" cy="50" r="1.2"/>
+            <circle class="climb-star" cx="420" cy="84" r="1.3"/>
+            <circle class="climb-star" cx="544" cy="56" r="1.5"/>
+            <path class="climb-line" d="M76 130 A26 26 0 1 1 108 98 A21 21 0 1 0 76 130 Z" opacity="0.75"/>
+            <path class="climb-line" d="M40 302 H600"/>
+            <path class="climb-faint" d="M80 302 l-16 -24 M150 302 l-16 -24 M540 302 l-16 -24 M590 302 l-16 -24" opacity="0.6"/>
+            <path class="climb-faint" d="M120 400 v-98 M520 400 v-98" opacity="0.4"/>
+            <g id="cat-sit" transform="translate(320,296)">
+              <circle class="climb-line" cx="-2" cy="-62" r="15"/>
+              <path class="climb-line" d="M-13 -72 L-10 -88 L1 -76"/>
+              <path class="climb-line" d="M9 -72 L8 -88 L-2 -76"/>
+              <circle class="climb-dot" cx="-7" cy="-64" r="1.7"/>
+              <circle class="climb-dot" cx="3" cy="-64" r="1.7"/>
+              <path class="climb-line" d="M-16 -57 h-12"/>
+              <path class="climb-line" d="M-16 -52 h-10"/>
+              <path class="climb-line" d="M-15 0 C-19 -24 -12 -40 -2 -46 C8 -40 15 -24 11 0 Z"/>
+              <path class="climb-line" d="M-5 -18 V-1"/>
+              <path class="climb-line" d="M3 -16 V-1"/>
+              <path class="climb-line" d="M11 -2 C24 -2 26 -14 18 -18"/>
+            </g>
+            <g id="cat-sleep" class="hidden" transform="translate(320,294)">
+              <path class="climb-line" d="M-30 -14 C-30 -30 -8 -36 8 -30 C26 -23 28 -8 16 -3 C2 2 -22 2 -30 -14 Z"/>
+              <circle class="climb-line" cx="16" cy="-12" r="11"/>
+              <path class="climb-line" d="M8 -18 L6 -30 L18 -21"/>
+              <path class="climb-line" d="M26 -18 L26 -30 L16 -21"/>
+              <path class="climb-line" d="M12 -12 q4 3 8 0"/>
+              <path class="climb-line" d="M-28 -8 C-34 2 -20 6 0 6 C14 6 24 2 26 -2"/>
+              <path class="climb-faint" d="M30 -36 l8 0 l-8 8 l8 0"/>
+              <path class="climb-faint" d="M40 -48 l6 0 l-6 6 l6 0"/>
+            </g>
+          </svg>
+          <button id="btn-sleep" class="btn-primary btn-sleep" type="button">睡觉</button>
+        </div>
+        <div class="result-box good">
+          <p class="result-kicker">你爬上去了！</p>
+          <p class="result-note">被藤蔓划伤</p>
+          <div class="result-stats">
+            <div class="rstat hp"><span class="rstat-name">血量</span><div class="rstat-track"><div class="rstat-fill" id="sleep-hp-fill" style="width: 73%"></div></div><span class="rstat-val">73%</span></div>
+            <div class="rstat stam"><span class="rstat-name">体力</span><div class="rstat-track"><div class="rstat-fill" style="width: 46%"></div></div><span class="rstat-val">46%</span></div>
+            <div class="rstat atk"><span class="rstat-name">攻击力</span><div class="rstat-track"><div class="rstat-fill" style="width: 30%"></div></div><span class="rstat-val">30%</span></div>
+            <div class="rstat spd"><span class="rstat-name">速度</span><div class="rstat-track"><div class="rstat-fill" style="width: 20%"></div></div><span class="rstat-val">20%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 黑幕 -->
+    <div id="blackout" aria-hidden="true"></div>
+
+    <!-- 第一章（内容待接入） -->
+    <section id="screen-chapter" class="screen">
+      <div class="placeholder-card">
+        <p class="ph-kicker">CHAPTER 1</p>
+        <h2 class="ph-title">下一题还在装订中</h2>
+        <p class="ph-text">把下一段剧情和题目（题干、选项、正确答案、每个选项的结果）发给我，我会从这里继续接入。</p>
+        <button id="btn-back" class="btn-ghost" type="button">返回封面</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = { lives: 3, hp: 100, speed: 20, atk: 30, stamina: 100, locked: false, resultAction: "next", qIndex: 0 };
+
+  var DAY1 = {
+    hint: "",
+    text: "你走在学校内，看见一个人眼神和蔼地看着你走来，你会……？",
+    options: [
+      { label: "走过去贴贴，表示友好", correct: false, death: "他突然狞笑，拿出了刀。" },
+      { label: "跑走，越快越好", correct: true, success: "你逃亡成功！他是想杀你！", goodStamina: 80, goodKicker: "逃亡成功" },
+      { label: "停在原地，微笑", correct: false, death: "他加快脚步，拿出了刀……" },
+      { label: "跑过去抓他，咬他", correct: false, death: "他赶紧拿出了刀……" }
+    ]
+  };
+
+  var DAY2 = {
+    hint: "提示：可是面包已经发霉了，猫不能吃。",
+    text: "你逃进了一个教学楼，这时你有些饿了，你应该怎么做？",
+    enterStamina: 65,
+    options: [
+      { label: "憋着！继续走", correct: false, death: "你晕倒后被实验毒死了。" },
+      { label: "去教室讨吃的", correct: false, death: "你被同学毒死了。" },
+      { label: "去资源保管室", correct: true, success: "你走到资源保管室，里面有吃的！", goodHp: 100, goodStamina: 60, goodKicker: "逃亡成功" },
+      { label: "在实验室外等扔出来的老鼠", correct: false, death: "老鼠有毒，你死了。" }
+    ]
+  };
+
+  var DAY3 = {
+    hint: "",
+    text: "可，门是锁着的，你怎么进去呢？",
+    enterStamina: 45,
+    options: [
+      { label: "撞几下门，把门撞开", correct: false, death: "撞击的声音引来了同学……" },
+      { label: "去找钥匙", correct: false, death: "你在半路饿死了！" },
+      { label: "放弃走了", correct: false, death: "你饿死了！" },
+      { label: "跳进窗户", correct: true, success: "你进去了！", goodHp: 90, goodStamina: 42, goodKicker: "逃亡成功", goodNote: "被窗户磕绊了" }
+    ]
+  };
+
+  var DAY4 = {
+    hint: "",
+    text: "你吃了一只老鼠。这时机关降落，你出不去了……你被关在实验室里，你该怎么做？",
+    enterHp: 95,
+    enterStamina: 70,
+    options: [
+      { label: "用“攻击力”撞开笼子，逃出去", correct: true, success: "你撞开了！", goodHp: 81, goodStamina: 60, goodKicker: "逃亡成功", goodNote: "撞伤了" },
+      { label: "什么也不干，等着", correct: false, death: "第二天你被同学实验了……" },
+      { label: "大声呼救", correct: false, death: "你引来了同学的注意……" },
+      { label: "乱跳，来撞其他笼子解救", correct: false, death: "其他笼子里的动物咬了你，你中毒了！" }
+    ]
+  };
+
+  var DAY5 = {
+    hint: "",
+    text: "突然一条蛇爬了过来，你应该怎么做？",
+    enterHp: 81,
+    enterStamina: 60,
+    options: [
+      { label: "打他！打死他", correct: false, death: "打不过，你被毒死了……" },
+      { label: "原地不动", correct: false, death: "他爬过来，你毒死了……" },
+      { label: "快逃", correct: true, success: "你逃亡成功！", goodHp: 81, goodStamina: 50, goodKicker: "逃亡成功" },
+      { label: "用笼子当盾牌", correct: false, death: "蛇很细，它穿过来毒死了你……" }
+    ]
+  };
+
+  var QUESTIONS = [DAY1, DAY2, DAY3, DAY4, DAY5];
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- 音频（Web Audio 合成，无外部文件） ---------- */
+  var audioCtx = null;
+
+  function initAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+  }
+
+  function playGood() {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+      var o = audioCtx.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = f;
+      var g = audioCtx.createGain();
+      var s = t + i * 0.09;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.18, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.6);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(s);
+      o.stop(s + 0.65);
+    });
+  }
+
+  function playBad() {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    [110, 116.5].forEach(function (f) {
+      var o = audioCtx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(41, t + 1.0);
+      var flt = audioCtx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.value = 520;
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(flt);
+      flt.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(t);
+      o.stop(t + 1.25);
+    });
+  }
+
+  function showScreen(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+    $(id).classList.add("active");
+    window.scrollTo({ top: 0 });
+  }
+
+  function paintLives(ids, lives) {
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el) el.classList.toggle("lost", i >= lives);
+    }
+  }
+
+  function setStatValue(p, v) {
+    var t = $(p);
+    if (!t) return;
+    t.textContent = v + "%";
+    var f = $(p + "-fill");
+    if (f) f.style.width = v + "%";
+  }
+
+  function updateHud() {
+    var sets = ["hud", "c-hud"];
+    for (var i = 0; i < sets.length; i++) {
+      var p = sets[i];
+      if (!$(p + "-hp")) continue;
+      setStatValue(p + "-hp", state.hp);
+      setStatValue(p + "-speed", state.speed);
+      setStatValue(p + "-atk", state.atk);
+      setStatValue(p + "-stamina", state.stamina);
+    }
+    paintLives(["life-0", "life-1", "life-2"], state.lives);
+    paintLives(["c-life-0", "c-life-1", "c-life-2"], state.lives);
+  }
+
+  function renderQuestion() {
+    state.locked = false;
+    var q = QUESTIONS[state.qIndex];
+    $("day-kicker").textContent = "Day1";
+    $("day-hint").textContent = q.hint || "";
+    $("day-text").textContent = q.text;
+
+    for (var s = 0; s < QUESTIONS.length; s++) {
+      $("scene-" + s).classList.toggle("hidden", s !== state.qIndex);
+    }
+
+    var box = $("day-options");
+    box.innerHTML = "";
+    q.options.forEach(function (opt, j) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      btn.dataset.index = String(j);
+      btn.style.animationDelay = j * 70 + "ms";
+
+      var letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = String.fromCharCode(65 + j);
+
+      var txt = document.createElement("span");
+      txt.className = "opt-text";
+      txt.textContent = opt.label;
+
+      btn.appendChild(letter);
+      btn.appendChild(txt);
+      btn.addEventListener("click", function () { choose(j); });
+      box.appendChild(btn);
+    });
+
+    var card = $("day-card");
+    card.classList.remove("shake");
+    updateHud();
+  }
+
+  function choose(j) {
+    if (state.locked) return;
+    state.locked = true;
+
+    var q = QUESTIONS[state.qIndex];
+    var opt = q.options[j];
+
+    if (opt.correct === undefined) {
+      showResult({
+        type: "pending",
+        kicker: "结果待补充",
+        text: "这道题的正确答案与结果文案还没写好，等作者补充后再判定。",
+        hp: null,
+        stamina: null,
+        action: "backq",
+        actionLabel: "返回题目"
+      });
+      return;
+    }
+
+    var buttons = $("day-options").children;
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].classList.add("disabled");
+      if (k === j) buttons[k].classList.add(opt.correct ? "correct" : "wrong");
+    }
+
+    if (opt.correct) {
+      if (opt.goodHp != null) state.hp = opt.goodHp;
+      if (opt.goodStamina != null) state.stamina = opt.goodStamina;
+      showResult({
+        type: "good",
+        kicker: opt.goodKicker || "成功",
+        note: opt.goodNote,
+        text: opt.success,
+        hp: state.hp,
+        stamina: state.stamina,
+        action: "next",
+        actionLabel: "继续"
+      });
+      return;
+    }
+
+    var card = $("day-card");
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+
+    state.hp = 0;
+    updateHud();
+    window.setTimeout(function () {
+      state.lives = Math.max(0, state.lives - 1);
+      var final = state.lives <= 0;
+      showResult({
+        type: "bad",
+        kicker: "血量降低为 0",
+        text: opt.death,
+        hp: 0,
+        stamina: null,
+        final: final,
+        action: final ? "home" : "restart",
+        actionLabel: final ? "回到主页" : "重新开始"
+      });
+    }, 1000);
+  }
+
+  function showResult(result) {
+    var box = $("result-box");
+    box.className = "result-box " + result.type;
+
+    $("result-kicker").textContent = result.kicker;
+
+    if (result.note) {
+      $("result-note").textContent = result.note;
+      $("result-note").classList.remove("hidden");
+    } else {
+      $("result-note").classList.add("hidden");
+    }
+
+    var hpFill = null;
+    if (result.hp == null) {
+      $("result-hp-row").style.display = "none";
+    } else {
+      $("result-hp-row").style.display = "";
+      hpFill = $("result-hp-fill");
+      hpFill.style.transition = "none";
+      hpFill.style.width = "100%";
+      void hpFill.offsetWidth;
+      hpFill.style.transition = "";
+      $("result-hp-val").textContent = result.hp + "%";
+    }
+
+    if (result.stamina != null) {
+      $("result-stam-row").style.display = "";
+      $("result-stam-fill").style.width = result.stamina + "%";
+      $("result-stam-val").textContent = result.stamina + "%";
+    } else {
+      $("result-stam-row").style.display = "none";
+    }
+
+    $("result-text").textContent = result.text;
+
+    if (result.type === "good" || result.type === "bad") {
+      $("result-lives").classList.remove("hidden");
+      $("result-lives-msg").textContent =
+        result.type === "good"
+          ? "生命未失去"
+          : result.final ? "三条命已耗尽" : "生命失去 1 条";
+      paintLives(["r-life-0", "r-life-1", "r-life-2"], state.lives);
+    } else {
+      $("result-lives").classList.add("hidden");
+    }
+
+    $("result-scene-good").classList.toggle("hidden", result.type !== "good");
+    $("result-scene-bad").classList.toggle("hidden", result.type !== "bad");
+
+    $("btn-result-action").textContent = result.actionLabel;
+    state.resultAction = result.action;
+    showScreen("screen-result");
+
+    if (result.type === "good") playGood();
+    else if (result.type === "bad") playBad();
+
+    if (hpFill && result.hp < 100) {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { hpFill.style.width = result.hp + "%"; });
+      });
+    }
+  }
+
+  function restart() {
+    state.hp = 100;
+    renderQuestion();
+    showScreen("screen-game");
+  }
+
+  function startRun() {
+    state.lives = 3;
+    state.hp = 100;
+    state.stamina = 100;
+    state.qIndex = 0;
+    renderQuestion();
+    showScreen("screen-game");
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var cover = $("screen-cover");
+    function enterFromCover() {
+      if (cover.classList.contains("active")) {
+        initAudio();
+        showScreen("screen-start");
+      }
+    }
+    cover.addEventListener("click", enterFromCover);
+    cover.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        enterFromCover();
+      }
+    });
+
+    $("btn-start").addEventListener("click", function () { showScreen("screen-school"); });
+    $("btn-continue-school").addEventListener("click", startRun);
+    $("btn-result-action").addEventListener("click", function () {
+      if (state.resultAction === "next") {
+        if (state.qIndex + 1 < QUESTIONS.length) {
+          state.qIndex += 1;
+          var nq = QUESTIONS[state.qIndex];
+          if (nq.enterHp != null) state.hp = nq.enterHp;
+          if (nq.enterStamina != null) state.stamina = nq.enterStamina;
+          renderQuestion();
+          showScreen("screen-game");
+        } else {
+          resetClimb();
+          updateHud();
+          showScreen("screen-climb");
+        }
+      } else if (state.resultAction === "home") {
+        showScreen("screen-cover");
+      } else if (state.resultAction === "backq") {
+        renderQuestion();
+        showScreen("screen-game");
+      } else {
+        restart();
+      }
+    });
+    $("btn-back").addEventListener("click", function () { showScreen("screen-start"); });
+
+    var climbStep = 0;
+    var CLIMB_STEPS = 3;
+    function setCatPos() {
+      $("climb-cat").style.transform = "translate(122px, " + (348 - climbStep * 70) + "px)";
+    }
+    function resetClimb() {
+      climbStep = 0;
+      setCatPos();
+      var b = $("btn-climb");
+      b.disabled = false;
+      b.textContent = "往上爬";
+    }
+    $("btn-climb").addEventListener("click", function () {
+      if (climbStep >= CLIMB_STEPS) return;
+      climbStep += 1;
+      setCatPos();
+      if (climbStep >= CLIMB_STEPS) {
+        $("btn-climb").disabled = true;
+        window.setTimeout(function () { enterSleep(); }, 700);
+      }
+    });
+
+    function enterSleep() {
+      state.hp = 73;
+      state.stamina = 46;
+      $("cat-sit").classList.remove("hidden");
+      $("cat-sleep").classList.add("hidden");
+      $("blackout").classList.remove("on");
+      $("btn-sleep").disabled = true;
+      showScreen("screen-sleep");
+      var f = $("sleep-hp-fill");
+      f.style.transition = "none";
+      f.style.width = "100%";
+      void f.offsetWidth;
+      f.style.transition = "";
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { f.style.width = "73%"; });
+      });
+      window.setTimeout(function () { $("btn-sleep").disabled = false; }, 700);
+    }
+
+    $("btn-sleep").addEventListener("click", function () {
+      var b = $("btn-sleep");
+      if (b.disabled) return;
+      b.disabled = true;
+      $("cat-sit").classList.add("hidden");
+      $("cat-sleep").classList.remove("hidden");
+      window.setTimeout(function () { $("blackout").classList.add("on"); }, 900);
+    });
+  });
+})();
+</script>
+</body>
+</html>
